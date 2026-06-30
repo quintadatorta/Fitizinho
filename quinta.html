@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Pedido – Fitizinho</title>
+
+<style>
+    body {
+        background: #ffffff; /* fundo branco */
+        color: #3a2d0c;
+        font-family: "Poppins", sans-serif;
+        padding: 10px;
+        margin: 0;
+    }
+
+    .container {
+        max-width: 420px;
+        margin: auto;
+        background: #FFF8E7; /* creme claro */
+        padding: 20px;
+        border-radius: 14px;
+        box-shadow: 0 0 10px rgba(212,175,55,0.25);
+    }
+
+    img {
+        width: 160px;
+        display: block;
+        margin: 0 auto 20px auto;
+    }
+
+    h2 {
+        text-align: center;
+        color: #d4af37;
+        font-size: 22px;
+        margin-bottom: 20px;
+    }
+
+    .sabor-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #E8D9B5; /* creme escuro */
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        font-size: 14px;
+        color: #3a2d0c;
+        font-weight: 500;
+    }
+
+    input[type="number"] {
+        width: 55px;
+        padding: 6px;
+        border-radius: 6px;
+        border: 1px solid #d4af37;
+        background: #E8D9B5; /* creme escuro */
+        color: #000;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    select, input, textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #d4af37;
+        background: #E8D9B5; /* creme escuro */
+        color: #000;
+        margin-top: 6px;
+        font-size: 14px;
+    }
+
+    textarea {
+        resize: none;
+    }
+
+    #subtotal {
+        font-size: 20px;
+        text-align: center;
+        margin: 20px 0 10px 0;
+        color: #d4af37;
+        font-weight: bold;
+    }
+
+    .btn-whatsapp {
+        width: 100%;
+        background: #25d366;
+        padding: 15px;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 18px;
+        cursor: pointer;
+        margin-top: 15px;
+        font-weight: bold;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LOGO -->
+    <img src="https://lh3.googleusercontent.com/d/1nmBxnBvejpnef4wTZ8nQArRGuRtjgQen" 
+     alt="Logo Quinta da Torta">
+
+
+    <h2>Faça seu Pedido</h2>
+
+    <!-- SABORES -->
+    <div id="sabores-list">
+    <div class="sabor-item">
+        <span>Frango Cremoso – R$ 10</span>
+        <input type="number" min="0" placeholder="0" data-preco="10" data-sabor="Frango Cremoso">
+    </div>
+    <div class="sabor-item">
+        <span>Peito de Peru – R$ 10</span>
+        <input type="number" min="0" placeholder="0" data-preco="10" data-sabor="Peito de Peru">
+    </div>
+    <div class="sabor-item">
+        <span>Presunto e Queijo – R$ 10</span>
+        <input type="number" min="0" placeholder="0" data-preco="10" data-sabor="Presunto e Queijo">
+    </div>
+    <div class="sabor-item">
+        <span>Atum - R$ 10</span>
+        <input type="number" min="0" placeholder="0" data-preco="10" data-sabor="Atum">
+    </div>
+
+</div>
+
+
+    <div id="subtotal">Subtotal: R$ 0,00</div>
+
+    <!-- ENTREGA / RETIRADA -->
+    <label>Entrega ou Retirada?</label>
+    <select id="tipoEntrega">
+        <option value="Retirada">Retirada</option>
+        <option value="Entrega">Entrega (+ R$ 5,00)</option>
+    </select>
+
+    <!-- ENDEREÇO -->
+    <div id="endereco-area" style="display:none;">
+        <label>Endereço para entrega:</label>
+        <textarea id="endereco" rows="2"></textarea>
+    </div>
+
+    <!-- PAGAMENTO -->
+    <label>Forma de pagamento:</label>
+    <select id="pagamento">
+        <option value="Crédito">Cartão de Crédito</option>
+        <option value="Débito">Cartão de Débito</option>
+        <option value="Pix">PIX</option>
+        <option value="Dinheiro">Dinheiro</option>
+    </select>
+
+    <!-- TROCO -->
+    <div id="troco-area" style="display:none;">
+        <label>Troco para quanto?</label>
+        <input id="troco" type="number" min="0">
+    </div>
+
+    <!-- WHATSAPP -->
+    <button class="btn-whatsapp" onclick="enviarWhats()">Enviar via WhatsApp</button>
+
+</div>
+
+
+<script>
+    const inputs = document.querySelectorAll('#sabores-list input');
+
+    inputs.forEach(inp => {
+        inp.addEventListener("input", calcularSubtotal);
+    });
+
+    document.getElementById("tipoEntrega").addEventListener("change", calcularSubtotal);
+
+    function calcularSubtotal() {
+        let total = 0;
+
+        inputs.forEach(i => total += i.value * i.dataset.preco);
+
+        const tipo = document.getElementById("tipoEntrega").value;
+
+        if (tipo === "Entrega") {
+            total += 5;
+            document.getElementById("endereco-area").style.display = "block";
+        } else {
+            document.getElementById("endereco-area").style.display = "none";
+        }
+
+        document.getElementById("subtotal").innerText = "Subtotal: R$ " + total.toFixed(2);
+    }
+
+    document.getElementById("pagamento").addEventListener("change", () => {
+        const tipo = document.getElementById("pagamento").value;
+        document.getElementById("troco-area").style.display = (tipo === "Dinheiro") ? "block" : "none";
+    });
+
+    function enviarWhats() {
+
+        let msg = "*PEDIDO – Fitizinho*\n\n";
+        let total = 0;
+
+        inputs.forEach(i => {
+            if (i.value > 0) {
+                msg += `• ${i.dataset.sabor}: ${i.value} un.\n`;
+                total += i.value * i.dataset.preco;
+            }
+        });
+
+        let tipoEntrega = document.getElementById("tipoEntrega").value;
+
+        if (tipoEntrega === "Entrega") {
+            total += 5;
+            msg += `\n*Entrega:* Endereço: ${document.getElementById("endereco").value}`;
+            msg += `\nTaxa de entrega: R$ 5,00\n`;
+        } else {
+            msg += `\n*Retirada no local*\n`;
+        }
+
+        msg += `\n*Subtotal:* R$ ${total.toFixed(2)}\n`;
+
+        msg += `\n*Pagamento:* ${document.getElementById("pagamento").value}\n`;
+
+        if (document.getElementById("pagamento").value === "Dinheiro") {
+            msg += `*Troco para:* R$ ${document.getElementById("troco").value}\n`;
+        }
+
+        const numero = "5516988349498"; 
+        const link = `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`;
+        window.open(link, "_blank");
+    }
+</script>
+
+</body>
+</html>
